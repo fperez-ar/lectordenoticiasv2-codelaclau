@@ -1,0 +1,4 @@
+# Qwen3-TTS runtime, installed into tts/.venv by tts/setup.sh.
+# Pinned: the server calls generate_custom_voice(), get_supported_speakers()
+# and get_supported_languages() — all present in 0.1.1.
+qwen-tts==0.1.1

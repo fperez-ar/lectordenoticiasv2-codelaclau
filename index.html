@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="app.title">Lector — news desk</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="masthead">
+  <h1 class="brand">Lector</h1>
+  <nav id="main-nav">
+    <button class="nav-btn active" data-section="news" data-i18n="nav.news">News</button>
+    <button class="nav-btn" data-section="archive" data-i18n="nav.archive">Archive</button>
+    <button class="nav-btn" data-section="map" data-i18n="nav.map">Relations</button>
+    <button class="nav-btn" data-section="metrics" data-i18n="nav.metrics">Metrics</button>
+    <button class="nav-btn" data-section="sources" data-i18n="nav.sources">Sources</button>
+    <button class="nav-btn" data-section="settings" data-i18n="nav.settings">Settings</button>
+  </nav>
+  <div class="masthead-tools">
+    <div class="fetch-split multiselect">
+      <button id="btn-refresh" data-i18n-title="masthead.fetch_all_title" aria-haspopup="menu" aria-expanded="false">↻ <span data-i18n="masthead.fetch_btn">Fetch</span> ▾</button>
+      <div id="fetch-menu" class="multiselect-menu" role="menu" hidden></div>
+    </div>
+    <span id="fetch-status" aria-live="polite"></span>
+  </div>
+</header>
+
+<main id="main">
+  <!-- NEWS -->
+  <section id="section-news" class="section active">
+    <div class="toolbar">
+      <div class="view-switch" role="group" data-i18n-aria-label="news.view_mode">
+        <button data-view="list" data-i18n-title="news.view_list">☰</button>
+        <button data-view="grid" data-i18n-title="news.view_grid">▦</button>
+        <button data-view="paper" data-i18n-title="news.view_paper">📰</button>
+        <button data-view="stack" data-i18n-title="news.view_stack">🗇</button>
+      </div>
+      <div id="filter-groups" class="multiselect">
+        <button type="button" class="multiselect-btn" aria-haspopup="listbox" aria-expanded="false" data-i18n="map.group_all">All groups</button>
+        <div class="multiselect-menu" role="listbox" hidden></div>
+      </div>
+      <select id="filter-source"><option value="" data-i18n="common.all_sources">All sources</option></select>
+      <div id="filter-tag" class="multiselect">
+        <button type="button" class="multiselect-btn" aria-haspopup="listbox" aria-expanded="false" data-i18n="common.all_tags">All tags</button>
+        <div class="multiselect-menu" role="listbox" hidden></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="filter-unread"> <span data-i18n="news.unread_only">Unread only</span></label>
+      <span id="news-count" class="count"></span>
+    </div>
+    <div id="news-container" class="cards view-list"></div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section id="section-archive" class="section">
+    <div class="toolbar">
+      <input type="search" id="archive-search" data-i18n-placeholder="archive.search_placeholder" placeholder="Search archive… (title, text, tags)">
+      <select id="archive-source"><option value="" data-i18n="common.all_sources">All sources</option></select>
+      <input type="date" id="archive-from" data-i18n-title="archive.from_date">
+      <input type="date" id="archive-to" data-i18n-title="archive.to_date">
+      <span id="archive-count" class="count"></span>
+      <span class="spacer"></span>
+      <button id="btn-archive-delete" data-i18n="archive.delete_mode_btn">Delete…</button>
+      <button id="btn-archive-delete-cancel" data-i18n="settings.cancel_button" hidden>Cancel</button>
+      <button id="btn-export" data-i18n="archive.export_btn">Export archive</button>
+      <button id="btn-import" data-i18n="archive.import_btn">Import…</button>
+      <input type="file" id="import-file" accept=".json,.jsonl,.db,.sqlite,.yaml,.yml" hidden multiple>
+    </div>
+    <div id="archive-container" class="cards view-list"></div>
+  </section>
+
+  <!-- RELATIONAL MAP -->
+  <section id="section-map" class="section">
+    <div class="toolbar">
+      <label><span data-i18n="map.link_strength">Link strength ≥</span> <input type="range" id="map-threshold" min="10" max="100" value="2"></label>
+      <select id="map-scope">
+        <option value="recent" data-i18n="map.scope_recent">Recent 100</option>
+        <option value="all" data-i18n="map.scope_all">Whole archive</option>
+      </select>
+      <select id="map-group"><option value="" data-i18n="map.group_all">All groups</option></select>
+      <button id="btn-map-redraw" data-i18n="map.redraw_btn">Redraw</button>
+      <span class="hint" data-i18n="map.hint">Nodes = articles · edges = shared tags/places · click node to read</span>
+    </div>
+    <canvas id="map-canvas"></canvas>
+  </section>
+
+  <!-- METRICS -->
+  <section id="section-metrics" class="section">
+    <div id="metrics-container"></div>
+    <div class="toolbar">
+      <span class="spacer"></span>
+      <button id="btn-reset-metrics" class="btn-danger-ghost" data-i18n="metrics.reset_btn">Reset metrics</button>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="section-sources" class="section">
+    <div id="sources-container"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="section-settings" class="section">
+    <div id="settings-container"></div>
+  </section>
+</main>
+
+<!-- READER SIDE PANEL -->
+<aside id="reader" class="closed" data-i18n-aria-label="reader.panel_label">
+  <div id="reader-resize" data-i18n-title="reader.resize_title"></div>
+  <div class="reader-head">
+    <div class="reader-tabs" role="tablist">
+      <button id="tab-text" class="active" role="tab" data-i18n="common.text">Text</button>
+      <button id="tab-original" role="tab" data-i18n="reader.tab_original">Original</button>
+    </div>
+    <div class="reader-head-actions">
+      <button id="reader-play" type="button" disabled>▶</button>
+      <button id="reader-close" data-i18n-title="reader.close_title">✕</button>
+    </div>
+  </div>
+  <div id="reader-text" class="reader-pane active"></div>
+  <div id="reader-original" class="reader-pane">
+    <div class="frame-note"><span data-i18n="reader.frame_blocked">Some sites refuse to load in a frame.</span> <a id="frame-ext-link" href="#" target="_blank" rel="noopener" data-i18n="reader.open_new_tab">Open in new tab ↗</a></div>
+    <iframe id="reader-frame" data-i18n-title="reader.original_page_title" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
+  </div>
+</aside>
+
+<div id="toast" hidden></div>
+
+<script src="js/util.js"></script>
+<script src="js/strings.js"></script>
+<script src="js/store.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/sources.js"></script>
+<script src="js/tags.js"></script>
+<script src="js/fetcher.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/views.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/playback.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

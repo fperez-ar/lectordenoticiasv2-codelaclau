@@ -1,0 +1,19 @@
+# Overlay for an NVIDIA host: real GPU inference for the TTS sidecar.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Needs the NVIDIA Container Toolkit on the host. On Apple Silicon there is no
+# GPU passthrough (no MPS in containers) — stay on the CPU default.
+
+services:
+  tts:
+    build:
+      args:
+        TORCH_INDEX: ""
+    environment:
+      QWEN_TTS_DEVICE: cuda:0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

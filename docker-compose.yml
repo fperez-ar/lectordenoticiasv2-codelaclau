@@ -1,0 +1,53 @@
+name: lector
+
+# Every service-powered feature is one more service here. Kept deliberately flat:
+# one shared bridge network, one healthcheck each, config via .env (see .env.example),
+# state in named volumes so `docker compose down` never loses the model weights.
+#
+#   docker compose up -d --build      app + neural voice
+#   docker compose up -d lector       app only
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d   NVIDIA GPU
+
+services:
+  lector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lector-app:local
+    container_name: lector
+    ports:
+      - "${LECTOR_PORT:-8093}:8093"
+    environment:
+      LECTOR_BIND: 0.0.0.0
+    restart: unless-stopped
+    networks: [lector]
+
+  tts:
+    build:
+      context: ./tts
+      dockerfile: Dockerfile
+      args:
+        TORCH_INDEX: ${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}
+    image: lector-tts:local
+    container_name: lector-tts
+    ports:
+      - "${TTS_PORT:-8094}:8094"
+    environment:
+      TTS_HOST: 0.0.0.0
+      TTS_PORT: "8094"
+      TTS_CACHE: "${TTS_CACHE:-256}"
+      QWEN_TTS_MODEL: ${QWEN_TTS_MODEL:-Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice}
+      QWEN_TTS_DEVICE: ${QWEN_TTS_DEVICE:-cpu}
+      HF_HOME: /models
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - hf-cache:/models
+    restart: unless-stopped
+    networks: [lector]
+
+volumes:
+  hf-cache:
+
+networks:
+  lector:
+    driver: bridge
